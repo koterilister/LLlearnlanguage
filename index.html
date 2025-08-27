@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LL LearnLanguage — Екі тіл — шексіз көкжиек!</title>
+  <style>
+    :root{
+      --bg:#0f172a; --card:#111827; --ink:#e5e7eb; --muted:#9ca3af; --accent:#22c55e; --accent2:#60a5fa; --warn:#f59e0b; --err:#ef4444;
+      --ring: 0 0 0 3px rgba(96,165,250,.35);
+    }
+    *{box-sizing:border-box} html,body{height:100%}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;background:linear-gradient(180deg,#0b1024,#0f172a);} 
+    .wrap{max-width:1100px;margin:0 auto;padding:16px 16px 96px;color:var(--ink)}
+    header{position:sticky;top:0;z-index:50;background:rgba(15,23,42,.7);backdrop-filter:saturate(140%) blur(8px);border-bottom:1px solid #1f2937}
+    .h-row{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px 16px}
+    .logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.3px}
+    .logo span{padding:6px 10px;border-radius:12px;background:linear-gradient(135deg,#22c55e, #60a5fa);color:#0a0f1f}
+    .badge{font-size:12px;color:var(--muted)}
+    .lang{display:flex;gap:6px}
+    .btn{appearance:none;border:1px solid #334155;background:#0b1226;color:var(--ink);padding:8px 12px;border-radius:12px;cursor:pointer;transition:.15s}
+    .btn:hover{transform:translateY(-1px)}
+    .btn:focus{outline:none;box-shadow:var(--ring)}
+    .btn.primary{background:linear-gradient(135deg,#22c55e44,#60a5fa44);border-color:#334155}
+    .btn.ghost{background:#0b122680}
+    .btn.warn{background:#3b2a05}
+    nav.top{border-top:1px solid #1f2937;border-bottom:1px solid #1f2937;background:rgba(2,6,23,.5)}
+    .tabs{display:flex;gap:8px;overflow:auto;padding:8px 16px}
+    .tab{padding:10px 14px;border-radius:999px;font-weight:600;color:#cbd5e1;border:1px solid #1f2937;background:#0b1226;cursor:pointer;white-space:nowrap}
+    .tab.active{background:linear-gradient(135deg,#22c55e22,#60a5fa22);color:#fff;border-color:#334155}
+
+    .grid{display:grid;gap:16px}
+    .grid.cards{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+    .card{background:linear-gradient(180deg,#0f172a,#0b1024);border:1px solid #1f2937;border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    .title{font-size:22px;font-weight:800;margin:0 0 8px}
+    .subtitle{color:var(--muted);margin:0 0 12px}
+    .kpi{display:flex;gap:12px;flex-wrap:wrap}
+    .kpi .pill{border:1px solid #1f2937;border-radius:999px;padding:6px 10px;color:#cbd5e1}
+
+    .section{margin:18px 0 0}
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    .field{display:grid;gap:6px}
+    .input{background:#0b1226;border:1px solid #334155;border-radius:12px;padding:10px 12px;color:#e5e7eb}
+    .input[type=file]{padding:8px}
+
+    .pillbar{display:flex;gap:8px;flex-wrap:wrap}
+    .pillbar .pill{padding:8px 12px;border-radius:999px;border:1px solid #334155;background:#0b1226;color:#e5e7eb}
+
+    .lesson-text{white-space:pre-wrap;line-height:1.6;background:#0b1226;border:1px solid #1f2937;border-radius:14px;padding:12px}
+    .question{border:1px solid #25314a;background:#0b1226;border-radius:12px;padding:12px}
+    .answers{display:grid;gap:6px;margin-top:8px}
+    .answer{display:flex;gap:8px;align-items:center;border:1px solid #1f2937;border-radius:10px;padding:8px;background:#0a142a;cursor:pointer}
+    .answer input{accent-color:#60a5fa}
+
+    .toast{position:fixed;right:16px;bottom:16px;background:#06102a;border:1px solid #1f2937;border-radius:14px;padding:10px 14px;color:#e5e7eb;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+
+    .progress{height:10px;background:#0b1226;border-radius:999px;border:1px solid #1f2937;overflow:hidden}
+    .progress>i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#60a5fa);width:0}
+
+    .flex{display:flex}
+    .between{justify-content:space-between}
+    .center{justify-content:center;align-items:center}
+    .mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}.mt24{margin-top:24px}
+    .mb8{margin-bottom:8px}.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}
+    .sm{font-size:12px;color:#9ca3af}
+    .muted{color:#9ca3af}
+    .hide{display:none}
+    .right{float:right}
+
+    /* Word search board */
+    .ws-board{display:grid;gap:4px;grid-template-columns:repeat(12,1fr);user-select:none}
+    .ws-cell{border:1px solid #1f2937;border-radius:6px;padding:6px;text-align:center;background:#0b1226;cursor:pointer}
+    .ws-cell.sel{outline:2px solid #60a5fa}
+
+    /* Drag & drop */
+    .dd-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .dd-item,.dd-slot{padding:10px;border-radius:12px;border:1px dashed #334155;background:#0b1226}
+    .dd-item{cursor:grab}
+    .dd-slot.filled{border-style:solid;background:#0a142a}
+
+    footer{color:#94a3b8;text-align:center;margin:40px 0 80px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="h-row wrap">
+      <div class="logo">
+        <span>LL</span>
+        <div>
+          <div>LearnLanguage</div>
+          <div class="badge">Two languages — endless horizons · Екі тіл — шексіз көкжиек</div>
+        </div>
+      </div>
+      <div class="lang">
+        <button id="lang-kz" class="btn">Қазақша</button>
+        <button id="lang-en" class="btn">English</button>
+        <button id="btn-cabinet" class="btn primary">👤 <span data-i="cabinet">Кабинет</span></button>
+      </div>
+    </div>
+    <nav class="top">
+      <div class="tabs wrap">
+        <button class="tab active" data-tab="home">🏠 <span data-i="home">Қош келдіңіз</span></button>
+        <button class="tab" data-tab="lessons">📚 <span data-i="lessons">Сабақтар</span></button>
+        <button class="tab" data-tab="games">🎮 <span data-i="games">Ойындар</span></button>
+        <button class="tab" data-tab="tests">📝 <span data-i="tests">Тесттер</span></button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="wrap" id="app">
+    <!-- Views will be injected by JS -->
+  </main>
+  <footer>
+    © <span id="year"></span> LL LearnLanguage · made with 💖 for school kids</a>
+  </footer>
+
+  <div id="toast" class="toast hide"></div>
+
+<script>
+/******** I18N ********/
+const I = {
+  kz: {
+    cabinet:"Кабинет", home:"Қош келдіңіз", lessons:"Сабақтар", games:"Ойындар", tests:"Тесттер",
+    hello:"LL LearnLanguage — платформасына қош келдіңіз!", sub:"Оқы, ойна, тест тапсырып — рейтинг жина!",
+    start:"Сабаққа өту", retake:"Қайта тапсыру", submit:"Жіберу", yourScore:"Балыңыз", correct:"Дұрыс жауаптар",
+    yourAns:"Сіздің жауаптарыңыз", recent:"Соңғы нәтижелер", rating:"Жалпы рейтинг", empty:"Әзірге нәтиже жоқ.",
+    register:"Оқушы тіркеуі", fio:"Тегі, Аты", grade:"Сыныбы", email:"Электронды пошта", save:"Сақтау", updPhoto:"Суретті өзгерту",
+    logout:"Шығу", profile:"Жеке кабинет", results:"Нәтижелер", edit:"Өңдеу", lessonsHubTitle:"Сабақтар бөлімі",
+    l1:"Ағылшын: Сөздік", l2:"Қазақ: Сәлемдесу", l3:"Ағылшын: Базалық грамматика", l4:"Қазақ: Базалық грамматика", l5: "Қазақ: Оқу сауаттылығы", l6: "Қазақ: Қиын грамматика", l7: "Ағылшын: Оқу сауаттылығы", l8: "Ағылшын: Қиын грамматика", l9: "Қазақ: Оқу сауаттылығы (кеңейтілген)", l10: "Қазақ-Ағылшын: Ұқсастықтар", l11: "Қазақ: Мектептегі сөйлесу мәдениеті", l12: "Ағылшын: Сыныптағы тілдік қолданыс",
+    go:"Кіру", back:"Артқа", readAll:"Мәтіндерді оқып шығып, тестке өтіңіз", test:"Тест", showAnswers:"Жауаптарды көрсету",
+    gamesHubTitle:"Ойындар бөлімі", g1:"Drag & Drop сәйкестендіру", g2:"Сөз табу (Word Search)", g3: "Викторина (Quiz Challenge)", g4: "Флэшкарталар (Flashcards)", g5: "Сөйлем құрастыру (Sentence Builder)", g6: "Шын немесе Жалған (True/False)",
+    testsHubTitle:"Жалпы тесттер", t1:"Ағылшын тілінен 20 сұрақ", t2:"Қазақ тілінен 20 сұрақ",
+    scoreSaved:"Нәтиже сақталды!", cleared:"Мәліметтер тазартылды", pickImg:"Суретті таңдаңыз",
+  },
+  en: {
+    cabinet:"Cabinet", home:"Welcome", lessons:"Lessons", games:"Games", tests:"Tests",
+    hello:"Welcome to LL LearnLanguage!", sub:"Learn, play, test — keep leveling up!",
+    start:"Start lesson", retake:"Retake", submit:"Submit", yourScore:"Your Score", correct:"Correct answers",
+    yourAns:"Your answers", recent:"Recent results", rating:"Total rating", empty:"No results yet.",
+    register:"Student Registration", fio:"Full name", grade:"Class", email:"Email", save:"Save", updPhoto:"Change photo",
+    logout:"Logout", profile:"Profile", results:"Results", edit:"Edit", lessonsHubTitle:"Lessons hub",
+    l1:"English: Vocabulary", l2:"Kazakh: Greetings", l3:"English: Basic Grammar", l4:"Kazakh: Basic Grammar", l5: "Kazakh: Reading Literacy", l6: "Kazakh: Advanced Grammar", l7: "English: Reading Literacy", l8: "English: Advanced Grammar", l9: "Kazakh: Extended Reading" , l10: "Kazakh-English: Similarities", l11: "Kazakh: School Speaking Culture", l12: "English: Classroom Expressions",
+    go:"Enter", back:"Back", readAll:"Read all texts, then take the quiz", test:"Quiz", showAnswers:"Show answers",
+    gamesHubTitle:"Games hub", g1:"Drag & Drop matching", g2:"Word Search", g3: "Quiz Challenge", g4: "Flashcards", g5: "Sentence Builder", g6: "True or False",
+    testsHubTitle:"Master tests", t1:"20 Qs English", t2:"20 Qs Kazakh",
+    scoreSaved:"Score saved!", cleared:"Data cleared", pickImg:"Choose an image",
+  }
+};
+
+/******** State & Storage ********/
+const LS = {
+  user: 'll_user_v1',
+  lang: 'll_lang_v1',
+  results: 'll_results_v1'
+};
+function sget(k, d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
+function sput(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+let state = {
+  lang: sget(LS.lang,'kz'),
+  user: sget(LS.user,null),
+  results: sget(LS.results,[]) // {type:"lesson/game/test", id, title, score, total, ts}
+};
+
+function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.classList.remove('hide'); setTimeout(()=>el.classList.add('hide'),1600); }
+function t(key){ return I[state.lang][key]||key; }
+
+/******** Routing ********/
+const app = document.getElementById('app');
+const routes = {
+  home: renderHome,
+  lessons: renderLessons,
+  games: renderGames,
+  tests: renderTests,
+  cabinet: renderCabinet,
+  lessonView: renderLessonView,
+  gameDD: renderGameDD,
+  gameWS: renderGameWS,
+  gameQuiz: renderGameQuiz,    // Quiz Challenge
+  gameFlash: renderGameFlash,  // Flashcards
+  gameSentence: renderGameSentence, // Sentence Builder
+  gameTF: renderGameTF, 
+  testEN: renderTestEN,
+  testKZ: renderTestKZ,
+};
+function go(hash){ location.hash = hash; }
+window.addEventListener('hashchange', ()=>mount());
+
+function mount(){
+  const h = location.hash.replace('#','')||'home';
+  const [name, param] = h.split(':');
+  const view = routes[name]||renderHome;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
+  app.innerHTML = '';
+  view(param);
+  updateTexts();
+}
+
+/******** Header Lang & Cabinet ********/
+function updateTexts(){
+  document.querySelector('[data-i="cabinet"]').textContent = t('cabinet');
+  document.querySelector('[data-i="home"]').textContent = t('home');
+  document.querySelector('[data-i="lessons"]').textContent = t('lessons');
+  document.querySelector('[data-i="games"]').textContent = t('games');
+  document.querySelector('[data-i="tests"]').textContent = t('tests');
+}
+
+document.getElementById('lang-kz').onclick = ()=>{ state.lang='kz'; sput(LS.lang,state.lang); mount(); };
+
+document.getElementById('lang-en').onclick = ()=>{ state.lang='en'; sput(LS.lang,state.lang); mount(); };
+
+document.getElementById('btn-cabinet').onclick = ()=>{ go('cabinet'); };
+
+/******** Components ********/
+function el(html){ const d=document.createElement('div'); d.innerHTML=html.trim(); return d.firstChild; }
+function card(title, subtitle, bodyHtml, actionsHtml=''){
+  const c = el(`<div class="card"><h3 class="title"></h3><p class="subtitle"></p><div class="body"></div><div class="row mt12">${actionsHtml}</div></div>`);
+  c.querySelector('.title').textContent = title;
+  c.querySelector('.subtitle').textContent = subtitle||'';
+  c.querySelector('.body').innerHTML = bodyHtml||'';
+  return c;
+}
+
+function resultRow(r){
+  const d = new Date(r.ts);
+  const when = d.toLocaleString();
+  return `<div class="pill">${r.title} — ${r.score}/${r.total} • ${when}</div>`;
+}
+
+function addResult(rec){
+  state.results.unshift({...rec, ts: Date.now()});
+  sput(LS.results,state.results);
+  showRatingBadge();
+  toast(t('scoreSaved'));
+}
+
+function showRatingBadge(){
+  const total = state.results.reduce((a,b)=>a + (b.score||0),0);
+  const homeTab = document.querySelector('[data-tab="home"]');
+  if(!homeTab) return;
+  let badge = homeTab.querySelector('i');
+  if(!badge){ badge = document.createElement('i'); badge.className='pill'; badge.style.marginLeft='8px'; homeTab.appendChild(badge); }
+  badge.textContent = `${t('rating')}: ${total}`;
+}
+
+/******** Home ********/
+function renderHome(){
+  const g = document.createElement('div');
+  g.className='grid';
+  const kpis = `
+    <div class="kpi">
+      <div class="pill">${t('rating')}: ${state.results.reduce((a,b)=>a+(b.score||0),0)}</div>
+      <div class="pill">${t('results')||'Results'}: ${state.results.length}</div>
+      <div class="pill">${t('lessons')}: 4</div>
+      <div class="pill">${t('games')}: 2</div>
+      <div class="pill">${t('tests')}: 2</div>
+    </div>`;
+  g.appendChild(card(t('hello'), t('sub'), kpis));
+
+  const recentHtml = state.results.length
+    ? `<div class="pillbar mt12">${state.results.slice(0,10).map(resultRow).join('')}</div>`
+    : `<div class="muted">${t('empty')}</div>`;
+  g.appendChild(card(t('recent'), '', recentHtml));
+  app.appendChild(g);
+  showRatingBadge();
+}
+
+/******** Lessons Hub ********/
+function renderLessons(){
+  const grid = el('<div class="grid cards"></div>');
+  const list = [
+  {id:'l1', title:t('l1'), desc:'Texts + 10Q quiz', go:'lessonView:l1'},
+  {id:'l2', title:t('l2'), desc:'Мәтіндер + 10 сұрақ', go:'lessonView:l2'},
+  {id:'l3', title:t('l3'), desc:'Texts + 10Q quiz', go:'lessonView:l3'},
+  {id:'l4', title:t('l4'), desc:'Мәтіндер + 10 сұрақ', go:'lessonView:l4'},
+  {id:'l5', title:t('l5'), desc:'Оқу сауаттылығы (Қазақ) + 10 сұрақ', go:'lessonView:l5'},
+  {id:'l6', title:t('l6'), desc:'Қиын Қазақ грамматикасы + тест', go:'lessonView:l6'},
+  {id:'l7', title:t('l7'), desc:'Reading Literacy (English) + 10Q quiz', go:'lessonView:l7'},
+  {id:'l8', title:t('l8'), desc:'Advanced English Grammar + тест', go:'lessonView:l8'},
+  {id:'l9', title:t('l9'), desc:'Кеңейтілген Қазақ оқу сауаттылығы', go:'lessonView:l9'},
+  {id:'l10', title:t('l10'), desc:'Қазақ-Ағылшын ұқсастықтар + қызықты мәтін, тест', go:'lessonView:l10'},
+  {id:'l11', title:t('l11'), desc:'Қазақ: мектептегі сөйлесу мәдениеті', go:'lessonView:l11'},
+  {id:'l12', title:t('l12'), desc:'English: classroom expressions', go:'lessonView:l12'},
+];
+
+  list.forEach(x=>{
+    const c = card(x.title, x.desc, '', `<button class="btn primary" onclick="go('${x.go}')">${t('start')}</button>`);
+    grid.appendChild(c);
+  });
+  app.appendChild(grid);
+}
+
+/******** Lessons Data ********/
+const LESSONS = {
+  l1: { // English Vocabulary
+    title: {kz:'Ағылшын: Сөздік', en:'English: Vocabulary'},
+    texts: [
+`Hello! My name is Ayan. I live in Almaty and I love learning new English words. Every morning, I read a short story and highlight unknown vocabulary. Then I check a dictionary and write examples. This habit helps me remember better.`,
+`At school, our teacher gives us a word list every week. We practice with flashcards and play games like matching and word bingo. Learning is more fun when we play together!`,
+`When I meet foreigners at the park, I try to use new words in real conversations. Sometimes I make mistakes, but that is okay—practice makes progress.`
+    ],
+    glossary: [
+      ['highlight','to mark as important'],['habit','a regular practice'],['foreigner','a person from another country'],['progress','forward movement']
+    ],
+    quiz: [
+      {q:'"Habit" means…', a:1, opts:['a sudden action','a regular practice','a person from another place','a mistake']},
+      {q:'What does Ayan do every morning?', a:2, opts:['Plays bingo','Meets foreigners','Reads a story and checks words','Writes a test']},
+      {q:'Why is playing games helpful?', a:0, opts:['It makes learning fun','It is boring','It is faster than reading','It stops mistakes']},
+      {q:'"Highlight" means to…', a:3, opts:['forget a word','translate a word','say a word loudly','mark as important']},
+      {q:'Where does Ayan live?', a:1, opts:['Astana','Almaty','Shymkent','Atyrau']},
+      {q:'What happens every week at school?', a:2, opts:['A test','A picnic','A word list is given','A movie day']},
+      {q:'What is okay according to the text?', a:0, opts:['Making mistakes','Forgetting all words','Never practicing','Quitting early']},
+      {q:'Which helps Ayan remember?', a:1, opts:['Sleeping late','Writing examples','Skipping homework','Watching TV only']},
+      {q:'"Foreigner" is…', a:2, opts:['a classmate','a teacher','a person from another country','a dictionary']},
+      {q:'Practice makes…', a:3, opts:['perfect tests','big words','loud speech','progress']},
+    ]
+  },
+  l2: { // Kazakh Greetings
+    title: {kz:'Қазақ: Сәлемдесу', en:'Kazakh: Greetings'},
+    texts: [
+`Сәлем! Менің атым — Айша. Қазақ тілінде амандасудың бірнеше түрі бар: «Сәлем!», «Сәлеметсіз бе?», «Қайырлы таң!». Құрмет көрсеткенде үлкендерге «Сәлеметсіз бе?» деп айтқан дұрыс.`,
+`Достар арасында қысқа амандасу жиі қолданылады: «Сәлем!» немесе «Сәу!». Есек-емес, жылы жымию да маңызды.`,
+`Кездескенде хал-жай сұрау — әдеп: «Қал-жағдайыңыз қалай?». Жауап: «Жақсы, өзіңіз?» деп қайыра сұраймыз.`
+    ],
+    glossary: [
+      ['амандасу','greeting'],['құрмет','respect'],['әдет','custom, etiquette'],['жауап','answer']
+    ],
+    quiz: [
+      {q:'Үлкен кісіге қалай амандасқан дұрыс?', a:1, opts:['Сәу!','Сәлеметсіз бе?','Алле!','Салемка']},
+      {q:'Қысқа амандасу қайсы?', a:0, opts:['Сәлем!','Сәлеметсіз бе?','Қайырлы күн!','Қайырлы түн!']},
+      {q:'Хал-жағдай сұраудың мысалы:', a:2, opts:['Рақмет!','Кешіріңіз!','Қал-жағдайыңыз қалай?','Көріскенше!']},
+      {q:'Жылы жымию нені білдіреді?', a:3, opts:['Қаталдық','Қорқыныш','Ұялу','Ілтипат']},
+      {q:'«Құрмет» сөзінің мағынасы:', a:1, opts:['жауап','respect','етік','дәптер']},
+      {q:'Жауап қайтару үлгісі:', a:2, opts:['Кешіріңіз','Иә','Жақсы, өзіңіз?','Жоқ']},
+      {q:'«Сәу!» қай жағдайда?', a:0, opts:['Достар арасында','Ресми кездесуде','Сабақта мұғаліммен','Ешқашан емес']},
+      {q:'«Әдет» сөзі:', a:3, opts:['answer','teacher','holiday','custom, etiquette']},
+      {q:'Сәлемдесу түрі емес:', a:1, opts:['Сәлем!','Кеш жарық!','Сәлеметсіз бе?','Қайырлы таң!']},
+      {q:'Ресми амандасу:', a:1, opts:['Сәу!','Сәлеметсіз бе?','Сәлем!','Салем!']},
+    ]
+  },
+  l3: { // English Basic Grammar
+    title: {kz:'Ағылшын: Базалық грамматика', en:'English: Basic Grammar'},
+    texts: [
+`English sentences often follow Subject–Verb–Object order: "I read books". The present simple describes habits and facts: "She plays". Add "-s" for he/she/it.`,
+`Use "do/does" for questions: "Do you like tea?" and "Does he study?". Use "don’t/doesn’t" for negatives.`,
+`Articles: "a/an" for non-specific things (a pen, an apple), and "the" for specific things (the sun).`
+    ],
+    glossary: [
+      ['present simple','a tense for habits/facts'],['negative','a sentence with no/not'],['article','a/an/the']
+    ],
+    quiz: [
+      {q:'Choose the correct: He __ football.', a:2, opts:['play','do play','plays','playes']},
+      {q:'Question form: __ you like tea?', a:1, opts:['Does','Do','Are','Did']},
+      {q:'Negative: She __ like coffee.', a:0, opts:['doesn’t','don’t','isn’t','no']},
+      {q:'Article: I have __ orange.', a:3, opts:['a','the','zero','an']},
+      {q:'Word order is usually…', a:2, opts:['V–S–O','O–S–V','S–V–O','S–O–V']},
+      {q:'Which is a fact?', a:0, opts:['The sun is a star.','He reading now.','I am to school.','They was happy.']},
+      {q:'For he/she/it we add…', a:1, opts:['-ed','-s','-ing','-er']},
+      {q:'Does he study? — Yes, __.', a:2, opts:['she does','he do','he does','does he']},
+      {q:'Negative helper for I/you/we/they:', a:3, opts:['doesn’t','isn’t','didn’t','don’t']},
+      {q:'Choose specific article:', a:1, opts:['a','the','an','zero']},
+    ]
+  },
+  l4: { // Kazakh Basic Grammar
+    title: {kz:'Қазақ: Базалық грамматика', en:'Kazakh: Basic Grammar'},
+    texts: [
+`Қазақ тілінде сөз тәртібі жиі SOV (Бастауыш–Толықтауыш–Баяндауыш): «Мен кітап оқимын». Жіктік жалғаулар тұлғаны білдіреді: «-мын/-мін», «-сың/-сің», «-сыз/-сіз».`,
+`Септіктер арқылы сөйлемдегі сөздердің қызметі көрсетіледі: атау, ілік, барыс, табыс, жатыс, шығыс, көмектес.`,
+`Етістіктің шақтары: осы, өткен, келер. Мысалы: «Мен оқып жүрмін» (осы), «Мен оқыдым» (өткен).`
+    ],
+    glossary: [
+      ['жіктік жалғау','personal ending'],['септік','case'],['шақ','tense']
+    ],
+    quiz: [
+      {q:'Сөз тәртібі жиі…', a:2, opts:['SVO','VSO','SOV','OSV']},
+      {q:'«-мын/-мін» қандай жалғау?', a:1, opts:['көптік','жіктік','тәуелдік','септік']},
+      {q:'Септік емесін табыңыз:', a:3, opts:['ілік','жатыс','табыс','көсемше']},
+      {q:'«Оқыдым» қандай шақ?', a:0, opts:['өткен','осы','келер','ауыспалы']},
+      {q:'Көмектес септік мағынасы:', a:2, opts:['in','from','with','to']},
+      {q:'«-сың/-сің» тұлғасы:', a:1, opts:['3-жақ','2-жақ жекеше','1-жақ жекеше','көпше']},
+      {q:'Жатыс септігінің жалғауы:', a:3, opts:['-ды/-ді','-дан/-ден','-ға/-ге','-да/-де']},
+      {q:'Осы шақ мысалы:', a:2, opts:['оқыдым','оқырмын','оқып жүрмін','оқисың']},
+      {q:'Тәуелдік жалғау емес:', a:0, opts:['-мын','-ым/-ім','-сы','-ымын']},
+      {q:'Сөйлем қызметін көрсететін жүйе:', a:2, opts:['жіктік','шақ','септік','реттік']},
+    ]
+  }, 
+  // 5-қазақ оқу сауаттылығы
+l5: { 
+  title: {kz:'Қазақ: Оқу сауаттылығы', en:'Kazakh: Reading Literacy'},
+  texts: [
+`Айша кітапханадан жаңа роман алды. Кітапта достық пен адалдық жайлы терең ойлар берілген. Әсіресе, басты кейіпкер қиындықтарға қарамастан достарына көмектесіп, батыл қадамдар жасады. Бұл оқиға оқушыға жақсылықтың, сенімнің, шынайылықтың маңызын жеткізді.`,
+`Оқиғаны оқып отырып, Айша мықты адамның тек күшті ғана емес, сонымен бірге жүрегі кең болатынын түсінді. Оның түсінгені – адамгершілік пен қайырымдылық әрқашан биік тұрады.`
+  ],
+  glossary: [
+    ['роман','көлемді көркем шығарма'],['адалдық','шыншылдық, әділдік'],['батыл','қорықпай әрекет ететін'],['адамгершілік','ізгілік, мейірімділік']
+  ],
+  quiz: [
+    {q:'Айша қайдан кітап алды?', opts:['Мектептен','Кітапханадан','Дүкеннен'], a:1},
+    {q:'Кітаптың басты тақырыбы қандай?', opts:['Технология','Достық пен адалдық','Саяхат'], a:1},
+    {q:'Басты кейіпкер не істеді?', opts:['Достарына көмектесті','Саяхатқа кетті','Жаңа технология ойлап тапты'], a:0},
+    {q:'Айша нені түсінді?', opts:['Адам мықты болса жеткілікті','Жүрегі кең адам – нағыз мықты','Байлық ең бастысы'], a:1},
+    {q:'«Батыл» сөзінің мағынасы?', opts:['Қорқақ','Қорықпай әрекет ететін','Кішіпейіл'], a:1},
+    {q:'Мәтінде қандай құндылық маңызды делінген?', opts:['Ашкөздік','Адамгершілік','Тез ойлау'], a:1},
+    {q:'Роман жанры?', opts:['Ғылыми еңбек','Көркем шығарма','Газет мақаласы'], a:1},
+    {q:'Айша кімге көмектесті?', opts:['Достарына','Мұғаліміне','Қалаға'], a:0},
+    {q:'Мәтінде не үйретіледі?', opts:['Бай болу','Мейірімді болу','Саяхат жасау'], a:1},
+    {q:'«Адалдық» сөзі нені білдіреді?', opts:['Әділдік','Қайрат','Жылдамдық'], a:0}
+  ]
+},
+
+// 6-қазақ қиын грамматика
+l6: { 
+  title: {kz:'Қазақ: Қиын грамматика', en:'Kazakh: Advanced Grammar'},
+  texts: [
+`Етістіктің рай категориясы сөйлеушінің қимылға көзқарасын білдіреді. Ашық рай – нақты болған іс: «Мен келдім». Шартты рай – белгілі шарт арқылы: «Келсең, көресің». Бұйрық рай – талап, өтініш: «Бар!». Осы райларды дұрыс қолдану тілдің мәнерлілігін арттырады.`,
+`Септіктер сөздердің сөйлемдегі қызметін көрсетеді. Ілік септік (-ның) иелік қатынасты білдіреді. Табыс септік (-ды/-ді) тура объектіні білдіреді. Барыс септік (-ға/-ге) бағытты көрсетеді. Жатыс септік (-да/-де) орнын білдіреді. Шығыс септік (-дан/-ден) шығуды көрсетеді. Көмектес септік (-мен) бірге, құрал арқылы әрекетті көрсетеді.`
+  ],
+  glossary: [
+    ['рай','етістіктің грамматикалық категориясы'],['шартты','белгілі жағдайға байланысты'],['септік','сөздің сөйлемдегі қызметін көрсететін форма'],['объект','қимылдың бағытталған заты']
+  ],
+  quiz: [
+    {q:'«Мен келдім» қай райда?', opts:['Ашық рай','Шартты рай','Бұйрық рай'], a:0},
+    {q:'«Үйден шықтым» қай септікте?', opts:['Шығыс','Барыс','Жатыс'], a:0},
+    {q:'«Бар!» қай рай түрі?', opts:['Бұйрық','Ашық','Шартты'], a:0},
+    {q:'«Келсең, көресің» қандай рай?', opts:['Шартты','Ашық','Бұйрық'], a:0},
+    {q:'Табыс септіктің жалғауы?', opts:['-ның','-ды/-ді','-мен'], a:1},
+    {q:'«Кітапта» сөзінде қай септік?', opts:['Жатыс','Барыс','Ілік'], a:0},
+    {q:'Ілік септік қандай мағына береді?', opts:['Иелік','Бағыт','Құрал'], a:0},
+    {q:'«Ағаймен келдім» қай септік?', opts:['Көмектес','Шығыс','Барыс'], a:0},
+    {q:'Барыс септік жалғауы?', opts:['-да/-де','-ға/-ге','-дан/-ден'], a:1},
+    {q:'Рай нені білдіреді?', opts:['Сөздің орнын','Қимылға көзқарасты','Сөйлемнің мағынасын'], a:1}
+  ]
+},
+
+// 7-ағылшын оқу сауаттылығы
+l7: { 
+  title: {kz:'Ағылшын: Оқу сауаттылығы', en:'English: Reading Literacy'},
+  texts: [
+`Tom enjoys visiting the school library. One afternoon, he borrowed a book about explorers who discovered new lands. The story described their courage, teamwork, and strong will. Tom was amazed by how explorers faced dangerous storms and hunger but still moved forward.`,
+`After finishing the book, Tom understood that cooperation and bravery can truly change the world. He also realized that knowledge gained from reading books helps people grow stronger in mind and spirit.`
+  ],
+  glossary: [
+    ['explorer','someone who discovers new places'],['courage','bravery'],['cooperation','working together'],['spirit','inner strength']
+  ],
+  quiz: [
+    {q:'What was Tom reading about?', opts:['Explorers','Doctors','Teachers'], a:0},
+    {q:'What lesson did Tom learn?', opts:['Be selfish','Work together','Travel alone'], a:1},
+    {q:'What did explorers face?', opts:['Storms and hunger','Happiness','Nothing'], a:0},
+    {q:'What helps people grow stronger?', opts:['Books','Games','Money'], a:0},
+    {q:'What is "courage"?', opts:['Fear','Bravery','Happiness'], a:1},
+    {q:'Where did Tom borrow the book?', opts:['Library','Shop','Internet'], a:0},
+    {q:'What can change the world?', opts:['Bravery and cooperation','Money','Silence'], a:0},
+    {q:'"Spirit" means…', opts:['Strength inside','Food','Travel'], a:0},
+    {q:'What amazed Tom?', opts:['Explorers’ strong will','Games','Movies'], a:0},
+    {q:'What does "cooperation" mean?', opts:['Working together','Sleeping','Fighting'], a:0}
+  ]
+},
+
+// 8-ағылшын қиын грамматика
+l8: { 
+  title: {kz:'Ағылшын: Қиын грамматика', en:'English: Advanced Grammar'},
+  texts: [
+`English conditional sentences express different situations. Zero Conditional is used for facts: "If you heat water, it boils". First Conditional describes real future possibility: "If I study, I will pass".`,
+`Second Conditional is used for unreal present or future: "If I studied, I would pass". Third Conditional is used for unreal past: "If I had studied, I would have passed". Mastering these conditionals helps express time and reality more precisely.`
+  ],
+  glossary: [
+    ['conditional','a type of sentence showing condition'],['real','something possible'],['unreal','imaginary, not real'],['precisely','exactly']
+  ],
+  quiz: [
+    {q:'Which conditional is "If you heat water, it boils"?', opts:['Zero','First','Second'], a:0},
+    {q:'"If I had studied, I would have passed" is…', opts:['First','Second','Third'], a:2},
+    {q:'Which conditional is about the present unreal?', opts:['Second','Third','Zero'], a:0},
+    {q:'"If I study, I will pass" is…', opts:['First','Zero','Third'], a:0},
+    {q:'Zero Conditional is used for…', opts:['Facts','Imaginary future','Unreal past'], a:0},
+    {q:'Which word describes something not real?', opts:['Unreal','Real','Fact'], a:0},
+    {q:'What does First Conditional show?', opts:['Future possibility','Past fact','Present unreal'], a:0},
+    {q:'Third Conditional shows…', opts:['Unreal past','Real present','Future fact'], a:0},
+    {q:'Which is correct: If I studied, I … pass?', opts:['would','will','am'], a:0},
+    {q:'"Precisely" means…', opts:['Exactly','Slowly','Strongly'], a:0}
+  ]
+},
+
+// 9-қазақ оқу сауаттылығы кеңейтілген
+l9: { 
+  title: {kz:'Қазақ: Оқу сауаттылығы (кеңейтілген)', en:'Kazakh: Extended Reading'},
+  texts: [
+`Мұрат ауылдағы кітап фестиваліне қатысты. Фестивальде балалар өлең оқып, ертегі айтып, мақал-мәтелдерді жатқа орындады. Көпшілік үлкен әсер алды, ата-аналар балалардың өнеріне қуанды. Фестивальде достық, білімге қызығушылық, мәдениетке құрмет ерекше байқалды.`,
+`Осы шарадан кейін Мұрат мәдениет пен білімді насихаттау – елдің дамуына үлкен үлес қосатынын түсінді. Ол болашақта осындай іс-шараларды көбірек ұйымдастыруды армандады.`
+  ],
+  glossary: [
+    ['фестиваль','мерекелік шара'],['насихаттау','үгіттеу, тарату'],['мәдениет','рухани құндылықтар жиынтығы'],['құрмет','сыйластық, бағалау']
+  ],
+  quiz: [
+    {q:'Фестивальде балалар не істеді?', opts:['Футбол ойнады','Өлең оқыды','Сурет салды'], a:1},
+    {q:'Мұрат қандай ой түйді?', opts:['Спорт маңызды','Білім мен мәдениет маңызды','Тамақ маңызды'], a:1},
+    {q:'Ата-аналар не істеді?', opts:['Қуанды','Ренжіді','Кетті'], a:0},
+    {q:'Фестивальде қандай құндылық көрінді?', opts:['Ашкөздік','Мәдениетке құрмет','Қорқыныш'], a:1},
+    {q:'«Фестиваль» сөзі нені білдіреді?', opts:['Мерекелік шара','Кітап','Үй'], a:0},
+    {q:'Балалар не айтты?', opts:['Ертегі','Саясат','Жаңалық'], a:0},
+    {q:'Фестиваль кімге әсер етті?', opts:['Көпшілікке','Тек Мұратқа','Мұғалімдерге'], a:0},
+    {q:'«Насихаттау» дегеніміз?', opts:['Үгіттеу, тарату','Жазалау','Оқу'], a:0},
+    {q:'Мұрат нені армандады?', opts:['Көбірек шара ұйымдастыру','Кітап оқу','Астанаға бару'], a:0},
+    {q:'Фестивальде басты тақырып?', opts:['Достық пен білім','Сауда','Спорт'], a:0}
+  ]
+},
+
+// 10-қазақ-ағылшын ұқсастықтар
+l10: { 
+  title: {kz:'Қазақ-Ағылшын: Ұқсастықтар', en:'Kazakh-English: Similarities'},
+  texts: [
+`Қазақ пен ағылшын тілінде шақ категориясы бар: өткен шақ, осы шақ, келер шақ. Мысалы: «Мен оқыдым» – "I studied". Бұл екі тілдің грамматикалық жүйесінде уақытты білдіру тәсілдерінің ұқсас екенін көрсетеді.`,
+`Сонымен қатар қазақ тіліне ағылшыннан енген көптеген сөздер бар: футбол, интернет, банкомат. Бұл сөздер қазақ тілінде жиі қолданылады және тілдердің өзара әсерін дәлелдейді.`
+  ],
+  glossary: [
+    ['шақ','етістіктің уақыт формасы'],['енген сөз','басқа тілден алынған сөз'],['грамматика','тіл құрылымы'],['ұқсастық','бір-біріне жақындық']
+  ],
+  quiz: [
+    {q:'Қазақ және ағылшын тілінде ортақ категория?', opts:['Шақ','Септік','Жалғау'], a:0},
+    {q:'Ағылшыннан енген сөзді таңдаңыз:', opts:['Дос','Футбол','Кітап'], a:1},
+    {q:'«Мен оқыдым» ағылшынша?', opts:['I study','I studied','I will study'], a:1},
+    {q:'Қазақ тіліне енген сөздер?', opts:['Интернет, футбол','Ағаш, су','Құм, тас'], a:0},
+    {q:'Шақ нешеге бөлінеді?', opts:['3','5','7'], a:0},
+    {q:'Ағылшынның «bankomat» сөзі қазақта?', opts:['Банкомат','Қалталық','Әмиян'], a:0},
+    {q:'Грамматика нені білдіреді?', opts:['Тіл құрылымын','Музыка түрін','Ойын ережесін'], a:0},
+    {q:'Қазақ пен ағылшын ұқсастығы?', opts:['Уақыт категориясы','Септіктер','Әріптер'], a:0},
+    {q:'Күнделікті тұрмыста қолданылатын сөз?', opts:['Футбол','Қайың','Жусан'], a:0},
+    {q:'«Ұқсастық» сөзінің мағынасы?', opts:['Жақындық','Қарсылық','Бөлек'], a:0}
+  ]
+},
+// 11-қазақ: мектептегі сөйлесу мәдениеті
+l11: {
+  title: {kz:'Қазақ: Мектептегі сөйлесу мәдениеті', en:'Kazakh: School Communication Culture'},
+  texts: [
+`Мектепте сөйлесу мәдениеті – оқушылардың бір-бірімен, мұғалімдермен және басқа қызметкерлермен қарым-қатынасының әдепті болуын білдіреді. Әрбір оқушы "Сәлеметсіз бе?", "Рахмет", "Өтінемін" сияқты сөздерді дұрыс қолдана білуі керек. Мұндай сөздер қарапайым болып көрінгенімен, олар сыйластық пен құрметтің белгісі саналады.`,
+
+`Сыныптастар арасында да сыпайы сөйлеу маңызды. Мысалы, пікірталас кезінде бір-бірін бөлмей тыңдау, өз ойын нақты айту – бұл оқушының мәдениетті екенін көрсетеді. Әдепті сөздер адамдардың көңілін көтеріп, ортада жылы атмосфера қалыптастырады.`,
+
+`Мектеп қабырғасында сөйлесу мәдениетін үйренген бала болашақта кез келген ортада өзін еркін әрі дұрыс ұстай алады. Сондықтан, дұрыс сөйлесу – оқушының ең үлкен жетістіктерінің бірі.`
+  ],
+  glossary: [
+    ['сөйлесу мәдениеті','әдепті қарым-қатынас жасау ережелері'],
+    ['құрмет','басқаны сыйлау сезімі'],
+    ['пікірталас','бір мәселе бойынша ой бөлісу, талқылау'],
+    ['атмосфера','орта, жағдай'],
+  ],
+  quiz: [
+    {q:'Мектепте сөйлесу мәдениеті нені білдіреді?', opts:['Әдепті қарым-қатынас','Жай ойын ойнау','Ән айту'], a:0},
+    {q:'"Сәлеметсіз бе?" сөзі қандай мағына береді?', opts:['Сыйластық','Күлкі','Әзіл'], a:0},
+    {q:'Сыныпта пікірталаста қалай сөйлеу керек?', opts:['Бөлмей тыңдау','Айқайлау','Ұрыс жасау'], a:0},
+    {q:'Әдепті сөздер ортада қандай жағдай жасайды?', opts:['Жылы атмосфера','Қиындық','Ұрыс'], a:0},
+    {q:'"Рахмет" сөзін қолдану нені көрсетеді?', opts:['Құрмет','Күлкі','Ойын'], a:0},
+    {q:'Сөйлесу мәдениеті қай ортада керек?', opts:['Кез келген ортада','Тек мектепте','Тек үйде'], a:0},
+    {q:'Оқушының мәдениеттілігі қалай байқалады?', opts:['Сыпайы сөйлеу арқылы','Ұрысу арқылы','Ойын ойнау арқылы'], a:0},
+    {q:'Әдепті сөздер қандай әсер береді?', opts:['Көңіл көтереді','Қиындық тудырады','Жалғыз қалдырады'], a:0},
+    {q:'Болашақта сөйлесу мәдениеті неге керек?', opts:['Өзін дұрыс ұстау үшін','Тек емтихан үшін','Ойын ойнау үшін'], a:0},
+    {q:'Сөйлесу мәдениетін үйрену оқушыға не береді?', opts:['Жетістік','Қиындық','Жалғыздық'], a:0},
+  ]
+},
+
+// 12-ағылшын: English Classroom Expressions
+l12: {
+  title: {kz:'Ағылшын: Сыныптағы сөз мәдениеті', en:'English: Classroom Expressions'},
+  texts: [
+`In English lessons, communication culture is very important. Students should use polite expressions when talking to the teacher and classmates. For example: "Excuse me", "May I ask a question?", "Thank you", and "Could you repeat, please?". These phrases show respect and make the class environment friendly.`,
+
+`During group work, students should listen carefully to each other and respond politely. Instead of saying "You are wrong!", they can say "I think differently" or "Maybe we can check again". Such expressions encourage teamwork and build confidence.`,
+
+`Using classroom English phrases regularly helps learners practice real communication. They become more confident, respectful, and active participants in the lesson. Language learning is not only about grammar, but also about culture and politeness.`
+  ],
+  glossary: [
+    ['polite expressions','әдепті сөздер'],
+    ['respect','құрмет'],
+    ['confidence','өз-өзіне сенімділік'],
+    ['teamwork','топпен жұмыс'],
+  ],
+  quiz: [
+    {q:'Which phrase is polite?', opts:['Excuse me','Shut up','Go away'], a:0},
+    {q:'Why do students say "Could you repeat, please?"', opts:['To ask politely','To be rude','To stop class'], a:0},
+    {q:'What should students do in group work?', opts:['Listen carefully','Ignore others','Shout'], a:0},
+    {q:'How to correct politely?', opts:['I think differently','You are wrong!','Stop talking'], a:0},
+    {q:'What do polite expressions show?', opts:['Respect','Anger','Boredom'], a:0},
+    {q:'Which is a classroom English phrase?', opts:['Thank you','Run fast','Jump high'], a:0},
+    {q:'What does teamwork encourage?', opts:['Confidence','Loneliness','Rudeness'], a:0},
+    {q:'Why is classroom English important?', opts:['For real communication','Only grammar','For playing games'], a:0},
+    {q:'What else is language learning about?', opts:['Culture and politeness','Just words','Only exams'], a:0},
+    {q:'Who benefits from polite classroom culture?', opts:['Everyone','No one','Only teacher'], a:0},
+  ]
+}
+};
+
+/******** Lesson View ********/
+function renderLessonView(id){
+  const data = LESSONS[id];
+  if(!data){ app.innerHTML = '<div class="muted">Not found</div>'; return; }
+  const title = data.title[state.lang]||data.title.kz;
+  const cont = el('<div class="grid"></div>');
+  const texts = data.texts.map((tx,i)=>`<div class="lesson-text mb12"><b>Text ${i+1}.</b> ${tx}</div>`).join('');
+  const gloss = data.glossary.map(([w,def])=>`<div class="pill"><b>${w}</b> — ${def}</div>`).join('');
+  cont.appendChild(card(title, t('readAll'), texts + `<div class="pillbar mt12">${gloss}</div>`));
+
+  // quiz
+  const qWrap = el('<div class="card"><h3 class="title"></h3><div class="body"></div><div class="row mt12"></div></div>');
+  qWrap.querySelector('.title').textContent = t('test');
+  const form = document.createElement('form');
+  form.innerHTML = data.quiz.map((q,i)=>{
+    const opts = q.opts.map((o,ix)=>`<label class="answer"><input type="radio" name="q${i}" value="${ix}"/> <span>${o}</span></label>`).join('');
+    return `<div class="question mb12"><div><b>${i+1}.</b> ${q.q}</div><div class="answers">${opts}</div></div>`;
+  }).join('') + `<div class="flex between mt16"><button class="btn" type="button" onclick="go('lessons')">${t('back')}</button><button class="btn primary" type="submit">${t('submit')}</button></div>`;
+  qWrap.querySelector('.body').appendChild(form);
+  cont.appendChild(qWrap);
+
+  form.onsubmit = (ev)=>{
+    ev.preventDefault();
+    const user = [...new FormData(form).entries()].map(([k,v])=>Number(v));
+    let score=0; const corr=[];
+    data.quiz.forEach((q,i)=>{ const a=q.a; corr.push(a); if(user[i]===a) score++; });
+    const total = data.quiz.length;
+    const resHtml = `<div class="pillbar mt12"><div class="pill">${t('yourScore')}: ${score}/${total}</div></div>
+      <div class="grid mt12"><div class="card"><b>${t('correct')}</b><div class="pillbar mt8">${corr.map((a,i)=>`<div class=\"pill\">${i+1}: ${data.quiz[i].opts[a]}</div>`).join('')}</div></div>
+      <div class="card"><b>${t('yourAns')}</b><div class="pillbar mt8">${user.map((a,i)=>`<div class=\"pill\">${i+1}: ${a!=null?data.quiz[i].opts[a]:"—"}</div>`).join('')}</div></div></div>
+      <div class="row mt12"><button class="btn" onclick="go('lessonView:${id}')">${t('retake')}</button></div>`;
+
+    addResult({type:'lesson', id, title, score, total});
+
+    qWrap.querySelector('.body').innerHTML = resHtml;
+  };
+
+  app.appendChild(cont);
+}
+
+/******** Games Hub ********/
+function renderGames(){
+  const grid = el('<div class="grid cards"></div>');
+
+  const c1 = card(t('g1'), 'Match words to meanings', '', `<button class="btn primary" onclick="go('gameDD')">${t('go')}</button>`);
+  const c2 = card(t('g2'), 'Find all hidden words', '', `<button class="btn primary" onclick="go('gameWS')">${t('go')}</button>`);
+  const c3 = card(t('g3'), 'Answer quiz questions quickly', '', `<button class="btn primary" onclick="go('gameQuiz')">${t('go')}</button>`);
+  const c4 = card(t('g4'), 'Practice with flashcards', '', `<button class="btn primary" onclick="go('gameFlash')">${t('go')}</button>`);
+  const c5 = card(t('g5'), 'Build sentences from words', '', `<button class="btn primary" onclick="go('gameSentence')">${t('go')}</button>`);
+  const c6 = card(t('g6'), 'True or False game', '', `<button class="btn primary" onclick="go('gameTF')">${t('go')}</button>`);
+
+  grid.appendChild(c1); 
+  grid.appendChild(c2);
+  grid.appendChild(c3);
+  grid.appendChild(c4);
+  grid.appendChild(c5);
+  grid.appendChild(c6);
+
+  app.appendChild(grid);
+}
+
+/******** Game: Drag&Drop Matching ********/
+function renderGameDD(){
+  const gameSets = [
+    {
+      title:"Drag & Drop 1",
+      desc:"Сөздерді дұрыс аудармасына апарыңыз.",
+      pairs:[
+        ['hello','сәлем'],['book','кітап'],['teacher','мұғалім'],
+        ['friend','дос'],['city','қала'],['thank you','рақмет']
+      ]
+    },
+    {
+      title:"Drag & Drop 2",
+      desc:"Жануарларды сәйкестендір.",
+      pairs:[
+        ['cat','мысық'],['dog','ит'],['horse','жылқы'],
+        ['bird','құс'],['fish','балық'],['cow','сиыр']
+      ]
+    },
+    {
+      title:"Drag & Drop 3",
+      desc:"Мектеп заттарын сәйкестендір.",
+      pairs:[
+        ['pen','қалам'],['pencil','қарындаш'],['desk','үстел'],
+        ['board','тақта'],['chair','орындық'],['bag','сөмке']
+      ]
+    }
+  ];
+
+  const cont = el('<div class="grid"></div>');
+
+  gameSets.forEach((gs,gi)=>{
+    const wrap = el('<div class="card"></div>');
+    const body = el('<div class="dd-wrap"></div>');
+    const left = el('<div></div>'); 
+    const right = el('<div></div>');
+
+    // shuffle items
+    const shuffled = gs.pairs.slice().sort(()=>Math.random()-0.5);
+    shuffled.forEach(([en,kz])=>{
+      const it = el(`<div class="dd-item" draggable="true" data-key="${en}">${en}</div>`);
+      left.appendChild(it);
+    });
+    gs.pairs.slice().sort(()=>Math.random()-0.5).forEach(([en,kz])=>{
+      const sl = el(`<div class="dd-slot" data-accept="${en}">${kz}</div>`);
+      right.appendChild(sl);
+    });
+    body.appendChild(left); body.appendChild(right);
+    wrap.appendChild(el(`<h3 class="title">${gs.title}</h3>`));
+    wrap.appendChild(body);
+    wrap.appendChild(el(`<div class="mt12 muted">${gs.desc}</div>`));
+
+    let correct=0, total=gs.pairs.length;
+    let dragging=null;
+    wrap.addEventListener('dragstart', e=>{
+      if(e.target.classList.contains('dd-item')) dragging=e.target;
+    });
+    wrap.addEventListener('dragover', e=>{
+      if(e.target.classList.contains('dd-slot')) e.preventDefault();
+    });
+    wrap.addEventListener('drop', e=>{
+      const slot = e.target.closest('.dd-slot'); if(!slot||!dragging) return;
+      const ok = slot.dataset.accept === dragging.dataset.key;
+      slot.classList.add('filled'); 
+      slot.textContent = slot.textContent + ' ✓';
+      slot.style.borderColor = ok? '#22c55e' : '#ef4444';
+      dragging.remove(); dragging=null;
+      if(ok) correct++;
+      if(wrap.querySelectorAll('.dd-item').length===0){
+        const score = correct; 
+        const res = el(`<div class="mt16"><div class="pill">${t('yourScore')}: ${score}/${total}</div>
+        <div class="row mt12"><button class="btn" onclick="go('gameDD')">${t('retake')}</button>
+        <button class="btn primary" onclick="go('games')">OK</button></div></div>`);
+        wrap.appendChild(res);
+        addResult({type:'game', id:'dd'+gi, title:gs.title, score, total});
+      }
+    });
+
+    cont.appendChild(wrap);
+  });
+
+  app.appendChild(cont);
+}
+
+/******** Game: Word Search ********/
+function renderGameWS(){
+  // simple 12x12 grid
+  const words = ['KAZAKH','ENGLISH','GRAMMAR','SCHOOL','HELLO','SALAM','WORD','BOOK'];
+  const size=12; const grid = Array.from({length:size},()=>Array(size).fill(''));
+  function place(word){
+    const dirs=[[1,0],[0,1],[1,1],[-1,1]]; // H,V,D1,D2
+    for(let tries=0;tries<200;tries++){
+      const [dx,dy]=dirs[Math.floor(Math.random()*dirs.length)];
+      let x=Math.floor(Math.random()*size), y=Math.floor(Math.random()*size);
+      if(x+dx*(word.length-1)<0||x+dx*(word.length-1)>=size) continue;
+      if(y+dy*(word.length-1)<0||y+dy*(word.length-1)>=size) continue;
+      let ok=true; for(let i=0;i<word.length;i++){ const c=grid[y+dy*i][x+dx*i]; if(c && c!==word[i]){ok=false;break;} }
+      if(!ok) continue; for(let i=0;i<word.length;i++){ grid[y+dy*i][x+dx*i]=word[i]; }
+      return true;
+    }
+    return false;
+  }
+  words.forEach(w=>place(w));
+  const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  for(let y=0;y<size;y++) for(let x=0;x<size;x++) if(!grid[y][x]) grid[y][x]=letters[Math.floor(Math.random()*26)];
+
+  const cont = el('<div class="grid"></div>');
+  const wrap = el('<div class="card"></div>');
+  wrap.appendChild(el('<h3 class="title">Word Search</h3>'));
+  const board = el('<div class="ws-board"></div>');
+  for(let y=0;y<size;y++) for(let x=0;x<size;x++){
+    const cell = el(`<div class="ws-cell" data-x="${x}" data-y="${y}">${grid[y][x]}</div>`);
+    board.appendChild(cell);
+  }
+  wrap.appendChild(board);
+  wrap.appendChild(el(`<div class="mt12">Find words: <div class="pillbar mt8" id="ws-words">${words.map(w=>`<div class='pill' data-w='${w}'>${w}</div>`).join('')}</div></div>`));
+
+  let found=0; let start=null; let sel=[];
+  board.addEventListener('mousedown', e=>{ const c=e.target.closest('.ws-cell'); if(!c) return; start=c; sel=[c]; c.classList.add('sel'); });
+  board.addEventListener('mouseover', e=>{ if(!start) return; const c=e.target.closest('.ws-cell'); if(!c||sel.includes(c)) return; sel.push(c); c.classList.add('sel'); });
+  document.addEventListener('mouseup', ()=>{
+    if(!start) return; const letters = sel.map(c=>c.textContent).join('');
+    const rev = letters.split('').reverse().join('');
+    const hit = words.find(w=>w===letters||w===rev);
+    if(hit){
+      sel.forEach(c=>{ c.style.background='#12303f'; c.style.borderColor='#22c55e'; c.classList.remove('sel'); c.style.cursor='default'; });
+      const tag = document.querySelector(`.pill[data-w='${hit}']`); if(tag){ tag.style.textDecoration='line-through'; tag.style.opacity='.6'; }
+      found++;
+      if(found===words.length){
+        const score=words.length; const total=words.length;
+        wrap.appendChild(el(`<div class='mt16'><div class='pill'>${t('yourScore')}: ${score}/${total}</div>
+        <div class='row mt12'><button class='btn' onclick="go('gameWS')">${t('retake')}</button>
+        <button class='btn primary' onclick="go('games')">OK</button></div></div>`));
+        addResult({type:'game', id:'ws', title:t('g2'), score, total});
+      }
+    } else {
+      sel.forEach(c=>c.classList.remove('sel'));
+    }
+    start=null; sel=[];
+  });
+
+  cont.appendChild(wrap); app.appendChild(cont);
+}
+
+/******** Game: Quiz Challenge ********/
+function renderGameQuiz(){
+  app.innerHTML = '';
+  const wrap = el('<div class="card"></div>');
+  wrap.innerHTML = `
+    <h3>${t('g3')}</h3>
+     <p>Answer the quiz questions quickly.</p>
+    <form id="quizForm">
+      <div class="question">1. Көке in English?<br>
+        <label><input type="radio" name="q1" value="0"> Uncle</label><br>
+        <label><input type="radio" name="q1" value="1"> Brother</label>
+      </div>
+      <div class="question mt12">2. Бақша in English?<br>
+        <label><input type="radio" name="q2" value="0"> Garden</label><br>
+        <label><input type="radio" name="q2" value="1"> Forest</label>
+      </div>
+      <div class="question mt12">3. Жастық in English?<br>
+        <label><input type="radio" name="q3" value="0"> Pillow</label><br>
+        <label><input type="radio" name="q3" value="1"> Blanket</label>
+      </div>
+      <div class="question mt12">4. Құрал in English?<br>
+        <label><input type="radio" name="q4" value="0"> Tool</label><br>
+        <label><input type="radio" name="q4" value="1"> Toy</label>
+      </div>
+      <div class="question mt12">5. Шаңғы in English?<br>
+        <label><input type="radio" name="q5" value="0"> Ski</label><br>
+        <label><input type="radio" name="q5" value="1"> Skate</label>
+      </div>
+      <div class="question mt12">6. Терезе in English?<br>
+        <label><input type="radio" name="q6" value="0"> Window</label><br>
+        <label><input type="radio" name="q6" value="1"> Door</label>
+      </div>
+      <div class="question mt12">7. Күрек in English?<br>
+        <label><input type="radio" name="q7" value="0"> Shovel</label><br>
+        <label><input type="radio" name="q7" value="1"> Knife</label>
+      </div>
+      <div class="question mt12">8. Көпір in English?<br>
+        <label><input type="radio" name="q8" value="0"> Bridge</label><br>
+        <label><input type="radio" name="q8" value="1"> Road</label>
+      </div>
+      <div class="question mt12">9. Кілт in English?<br>
+        <label><input type="radio" name="q9" value="0"> Key</label><br>
+        <label><input type="radio" name="q9" value="1"> Lock</label>
+      </div>
+      <div class="question mt12">10. Сағат in English?<br>
+        <label><input type="radio" name="q10" value="0"> Clock</label><br>
+        <label><input type="radio" name="q10" value="1"> Watch</label>
+      </div>
+      <div class="question mt12">11. Шатыр in English?<br>
+        <label><input type="radio" name="q11" value="0"> Roof</label><br>
+        <label><input type="radio" name="q11" value="1"> Floor</label>
+      </div>
+      <div class="question mt12">12. Қалта in English?<br>
+        <label><input type="radio" name="q12" value="0"> Pocket</label><br>
+        <label><input type="radio" name="q12" value="1"> Bag</label>
+      </div>
+
+      <button class="btn primary mt12" type="submit">${t('submit')}</button>
+    </form>
+    <div id="quizResult" class="mt12"></div>
+    <div class="row mt12"><button class="btn" onclick="go('games')">${t('back')}</button></div>
+  `;
+  app.appendChild(wrap);
+
+  document.getElementById('quizForm').onsubmit = (e)=>{
+    e.preventDefault();
+    let score=0;
+    if(document.querySelector('input[name="q1"]:checked')?.value=="0") score++;
+    if(document.querySelector('input[name="q2"]:checked')?.value=="0") score++;
+    if(document.querySelector('input[name="q3"]:checked')?.value=="0") score++;
+    if(document.querySelector('input[name="q4"]:checked')?.value=="0") score++;
+    if(document.querySelector('input[name="q5"]:checked')?.value=="0") score++;
+    if(document.querySelector('input[name="q6"]:checked')?.value=="0") score++;
+    if(document.querySelector('input[name="q7"]:checked')?.value=="0") score++;
+    if(document.querySelector('input[name="q8"]:checked')?.value=="0") score++;
+    if(document.querySelector('input[name="q9"]:checked')?.value=="0") score++;
+    if(document.querySelector('input[name="q10"]:checked')?.value=="0") score++;
+    if(document.querySelector('input[name="q11"]:checked')?.value=="0") score++;
+    if(document.querySelector('input[name="q12"]:checked')?.value=="0") score++;
+
+    document.getElementById('quizResult').textContent = `Score: ${score}/12`;
+    addResult({type:'game', id:'quiz', title:t('g3'), score, total:12});
+  };
+}
+
+
+/******** Game: Flashcards ********/
+function renderGameFlash(){
+  app.innerHTML = '';
+  const wrap = el('<div class="card"></div>');
+  const words = [
+  {front:'How are you?', back:'Қалың қалай?'},
+  {front:'I am fine, thank you.', back:'Мен жақсымын, рақмет.'},
+  {front:'What is your name?', back:'Атың кім?'},
+  {front:'My name is Aidos.', back:'Менің атым Айдос.'},
+  {front:'Where are you from?', back:'Сен қай жақтансың?'},
+  {front:'I am from Almaty.', back:'Мен Алматыданмын.'},
+  {front:'Can you help me?', back:'Маған көмектесесің бе?'},
+  {front:'Of course, no problem.', back:'Әрине, ешқандай мәселе жоқ.'},
+  {front:'What time is it?', back:'Сағат қанша болды?'},
+  {front:'It is three o’clock.', back:'Үш болды.'},
+  {front:'I like football.', back:'Маған футбол ұнайды.'},
+  {front:'Do you speak English?', back:'Сен ағылшынша сөйлей аласың ба?'},
+  {front:'Just a little.', back:'Сәл ғана.'},
+  {front:'I don’t understand.', back:'Мен түсінбедім.'},
+  {front:'Please say it again.', back:'Қайтадан айтыңызшы.'},
+  {front:'How much is this?', back:'Бұл қанша тұрады?'},
+  {front:'It is very expensive.', back:'Бұл өте қымбат.'},
+  {front:'I am hungry.', back:'Мен ашпын.'},
+  {front:'Let’s go home.', back:'Кеттік үйге.'},
+  {front:'See you tomorrow.', back:'Ертең кездескенше.'}
+];
+
+  let idx=0;
+  wrap.innerHTML = `
+    <h3>${t('g4')}</h3>
+    <div id="flashcard" class="card mt12 p12 center">Click to flip</div>
+    <div class="row mt12"><button class="btn" onclick="prevFlash()">Prev</button><button class="btn primary" onclick="nextFlash()">Next</button></div>
+    <div class="row mt12"><button class="btn" onclick="go('games')">${t('back')}</button></div>
+  `;
+  app.appendChild(wrap);
+
+  const flash = document.getElementById('flashcard');
+  let showFront=true;
+  function renderCard(){
+    flash.textContent = showFront ? words[idx].front : words[idx].back;
+  }
+  flash.onclick=()=>{ showFront=!showFront; renderCard(); };
+  window.prevFlash=()=>{ if(idx>0) idx--; showFront=true; renderCard(); };
+  window.nextFlash=()=>{ if(idx<words.length-1) idx++; showFront=true; renderCard(); };
+  renderCard();
+
+  addResult({type:'game', id:'flash', title:t('g4'), score:words.length, total:words.length});
+
+}
+
+/******** Game: Sentence Builder ********/
+function renderGameSentence(){
+  app.innerHTML = '';
+  const wrap = el('<div class="card"></div>');
+  
+  // бірнеше сөйлемдер
+  const sentences = [
+    "I am learning English",
+    "She likes reading books",
+    "We are going to school",
+    "They play football outside",
+    "My mother is cooking dinner",
+    "Can you help me please"
+  ];
+  
+  let current = 0;
+
+  wrap.innerHTML = `
+    <h3>${t('g5')}</h3>
+    <p>Arrange the words to form a correct sentence:</p>
+    <div id="sentenceWords" class="pillbar mt12"></div>
+    <div id="sentenceBuild" class="pillbar mt12"></div>
+    <button class="btn primary mt12" onclick="checkSentence()">Check</button>
+    <div id="sentenceResult" class="mt12"></div>
+    <div class="row mt12">
+      <button class="btn" onclick="prevSentence()">Prev</button>
+      <button class="btn primary" onclick="nextSentence()">Next</button>
+    </div>
+    <div class="row mt12"><button class="btn" onclick="go('games')">${t('back')}</button></div>
+  `;
+  app.appendChild(wrap);
+
+  const wordArea=document.getElementById('sentenceWords');
+  const buildArea=document.getElementById('sentenceBuild');
+  const result=document.getElementById('sentenceResult');
+
+  function loadSentence(){
+    wordArea.innerHTML='';
+    buildArea.innerHTML='';
+    result.textContent='';
+    let words = sentences[current].split(" ");
+    // shuffle
+    words = words.sort(()=>Math.random()-0.5);
+    words.forEach(w=>{
+      const btn=el('<button class="pill"></button>');
+      btn.textContent=w;
+      btn.onclick=()=>{ buildArea.appendChild(btn); };
+      wordArea.appendChild(btn);
+    });
+    addResult({type:'game', id:'sentence', title:t('g5'), score:1, total:1});
+  
+  }
+
+  window.checkSentence=()=>{
+    const built=[...buildArea.querySelectorAll('button')].map(b=>b.textContent).join(' ');
+    const correct=sentences[current];
+    result.textContent=(built===correct)?"✅ Correct!":"❌ Try again!";
+  };
+
+  window.nextSentence=()=>{
+    if(current<sentences.length-1){ current++; loadSentence(); }
+  };
+  window.prevSentence=()=>{
+    if(current>0){ current--; loadSentence(); }
+  };
+
+  loadSentence();
+}
+
+/******** Game: True or False ********/
+function renderGameTF(){
+  app.innerHTML = '';
+  const wrap = el('<div class="card"></div>');
+
+  const questions = [
+    {text:"Cats can climb trees.", ans:true},
+    {text:"A crocodile eats cats every morning.", ans:false},
+    {text:"The sun rises in the east.", ans:true},
+    {text:"The moon is bigger than the sun.", ans:false},
+    {text:"Birds can fly.", ans:true},
+    {text:"Fish can walk on the road.", ans:false},
+    {text:"Dogs are animals.", ans:true},
+    {text:"A chair is used for sleeping.", ans:false},
+    {text:"Water is necessary for life.", ans:true},
+    {text:"The sky is green.", ans:false},
+    {text:"Winter is colder than summer.", ans:true},
+    {text:"Cows give milk.", ans:true},
+    {text:"Cars can swim in the sea.", ans:false},
+    {text:"People need air to breathe.", ans:true},
+    {text:"Fire is cold.", ans:false}
+  ];
+
+  let current=0, score=0;
+
+  wrap.innerHTML = `
+    <h3>${t('g6')}</h3>
+    <p id="tfQ"></p>
+    <div class="row mt12">
+      <button class="btn" onclick="checkTF(true)">True</button>
+      <button class="btn" onclick="checkTF(false)">False</button>
+    </div>
+    <div id="tfResult" class="mt12"></div>
+    <div class="row mt12"><button class="btn" onclick="go('games')">${t('back')}</button></div>
+  `;
+  app.appendChild(wrap);
+
+  const qEl=document.getElementById('tfQ');
+  const rEl=document.getElementById('tfResult');
+
+  function loadQ(){
+    if(current<questions.length){
+      qEl.textContent=questions[current].text;
+      rEl.textContent='';
+    } else {
+      qEl.textContent="Game Over!";
+      rEl.innerHTML=`Your score: ${score}/${questions.length}`;
+      // ✅ Рейтингке қосу
+      addResult({type:'game', id:'tf', title:t('g6'), score, total:questions.length});
+    }
+  }
+
+  window.checkTF=(ans)=>{
+    if(current>=questions.length) return;
+    if(ans===questions[current].ans){
+      score++;
+      rEl.textContent="✅ Correct!";
+    } else {
+      rEl.textContent="❌ Wrong!";
+    }
+    current++;
+    setTimeout(loadQ, 800);
+  };
+
+  loadQ();
+}
+
+/******** Tests Hub (20 Q each) ********/
+function renderTests(){
+  const grid = el('<div class="grid cards"></div>');
+  const c1 = card(t('t1'), 'Mixed vocabulary & grammar', '', `<button class="btn primary" onclick="go('testEN')">${t('go')}</button>`);
+  const c2 = card(t('t2'), 'Лексика және грамматика', '', `<button class="btn primary" onclick="go('testKZ')">${t('go')}</button>`);
+  grid.appendChild(c1); grid.appendChild(c2); app.appendChild(grid);
+}
+
+function quizView(title, items, id){
+  const cont = el('<div class="grid"></div>');
+  const wrap = el('<div class="card"></div>');
+  wrap.appendChild(el(`<h3 class='title'>${title}</h3>`));
+  const form = document.createElement('form');
+  form.innerHTML = items.map((q,i)=>{
+    const opts = q.opts.map((o,ix)=>`<label class='answer'><input type='radio' name='q${i}' value='${ix}'/> <span>${o}</span></label>`).join('');
+    return `<div class='question mb12'><div><b>${i+1}.</b> ${q.q}</div><div class='answers'>${opts}</div></div>`;
+  }).join('') + `<div class='flex between mt16'><button class='btn' type='button' onclick="go('tests')">${t('back')}</button><button class='btn primary'>${t('submit')}</button></div>`;
+  wrap.appendChild(form); cont.appendChild(wrap); app.appendChild(cont);
+
+  form.onsubmit = (e)=>{
+    e.preventDefault();
+    const ans=[...new FormData(form).entries()].map(([,v])=>Number(v));
+    let score=0; const corr=[]; items.forEach((q,i)=>{corr.push(q.a); if(ans[i]===q.a) score++;});
+    addResult({type:'test', id, title, score, total:items.length});
+    wrap.innerHTML = `<h3 class='title'>${title}</h3><div class='pillbar mt12'><div class='pill'>${t('yourScore')}: ${score}/${items.length}</div></div>
+      <div class='grid mt12'><div class='card'><b>${t('correct')}</b><div class='pillbar mt8'>${corr.map((a,i)=>`<div class='pill'>${i+1}: ${items[i].opts[a]}</div>`).join('')}</div></div>
+      <div class='card'><b>${t('yourAns')}</b><div class='pillbar mt8'>${ans.map((a,i)=>`<div class='pill'>${i+1}: ${a!=null?items[i].opts[a]:"—"}</div>`).join('')}</div></div></div>
+      <div class='row mt12'><button class='btn' onclick="go('${id}')">${t('retake')}</button></div>`;
+  };
+}
+
+function renderTestEN(){
+  const Q = [];
+  const add=(q,a,opts)=>Q.push({q,a,opts});
+  add('Choose the correct: She __ music every day.',2,['listen','listens','listened','listening']);
+  add('Past form of "go" is…',1,['goed','went','goes','gone']);
+  add('Article for specific thing:',1,['a','the','an','—']);
+  add('Synonym of "happy"',3,['sad','angry','tired','glad']);
+  add('Make a question: __ you play chess?',1,['Does','Do','Are','Did']);
+  add('Negative: They __ like milk.',3,['isn’t','doesn’t','aren’t','don’t']);
+  add('Opposite of "hot"',0,['cold','warm','cool','boiling']);
+  add('Plural of "child"',2,['childs','childes','children','childrens']);
+  add('Preposition: I’m __ school.',0,['at','to','in','on']);
+  add('Comparative of "big"',1,['biger','bigger','more big','biggest']);
+  add('Complete: I have __ apple.',2,['a','the','an','—']);
+  add('Choose correct order',2,['S–O–V','O–V–S','S–V–O','V–S–O']);
+  add('Pronoun for Tom and I',0,['we','they','us','our']);
+  add('Days of week: after Monday',2,['Sunday','Saturday','Tuesday','Friday']);
+  add('Past simple helper',3,['do','does','am','did']);
+  add('Meaning of "polite"',1,['rude','well-mannered','loud','slow']);
+  add('Opposite of "early"',2,['soon','fast','late','quick']);
+  add('Choose countable noun',0,['book','water','air','music']);
+  add('Translate: "Мен кітап оқимын"',1,['I books read','I read a book','I read books','I am read book']);
+  add('Choose correct: There __ a cat.',1,['are','is','be','were']);
+  quizView(t('t1'), Q, 'testEN');
+}
+
+function renderTestKZ(){
+  const Q=[]; const add=(q,a,opts)=>Q.push({q,a,opts});
+  add('«Сәлеметсіз бе?» — бұл…',1,['еркін амандасу','ресми амандасу','қоштасу','құттықтау']);
+  add('Көптік жалғауы:',2,['-ым/-ім','-мын/-мін','-лар/-лер','-ға/-ге']);
+  add('«Қайырлы таң» қашан айтылады?',0,['таңертең','түсте','кешке','түнде']);
+  add('«Рақмет» сөзінің аудармасы:',3,['hello','sorry','please','thank you']);
+  add('Септік саны:',1,['6','7','8','5']);
+  add('«Мен бардым» — шақ:',0,['өткен','осы','келер','ауыспалы']);
+  add('«Дос» сөзінің баламасы:',2,['teacher','city','friend','book']);
+  add('Дұрыс реттілік:',2,['VSO','SVO','SOV','OVS']);
+  add('Сыпайы амандасу:',1,['Сәу!','Сәлеметсіз бе?','Салем!','Сәлем!']);
+  add('«Жақсы, өзіңіз?» — бұл…',3,['қоштасу','таңдану','мақтау','жауап қайтару']);
+  add('Ілік септіктің сұрағы:',0,['Кімнің? Ненің?','Кімге? Неге?','Кімде? Неде?','Кімнен? Неден?']);
+  add('Көмектес септік жалғауы:',2,['-да/-де','-дан/-ден','-мен/-бен','-қа/-ке']);
+  add('«Сөздік» сөзінің аудармасы:',1,['grammar','dictionary','article','habit']);
+  add('«Practice makes progress» аудармасы:',2,['Тәжірибе толықтық жасайды','Ойын үйретеді','Тәжірибе — алға жылжу','Сөз — күш']);
+  add('«Қала» —',3,['teacher','friend','book','city']);
+  add('«Әдет» —',1,['answer','custom','respect','question']);
+  add('«Жіктік жалғау» қызметі:',0,['тұлғаны білдіреді','көптікті білдіреді','септікті көрсетеді','тәуелдеуді білдіреді']);
+  add('«-сыз/-сіз» мағынасы:',2,['with','to','without','from']);
+  add('«Жатыс септік» аудармасы:',0,['locative','ablative','genitive','dative']);
+  add('«Қайырлы түн» —',3,['good day','good morning','good evening','good night']);
+  quizView(t('t2'), Q, 'testKZ');
+}
+
+/******** Cabinet ********/
+function renderCabinet(){
+  const u = state.user;
+  const grid = el('<div class="grid"></div>');
+
+  const prof = el('<div class="card"></div>');
+  prof.appendChild(el(`<h3 class='title'>${t('profile')}</h3>`));
+  const img = document.createElement('img'); img.alt='avatar'; img.style.width='96px'; img.style.height='96px'; img.style.borderRadius='50%'; img.style.objectFit='cover'; img.style.border='2px solid #334155';
+  img.src = (u&&u.photo)||'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#0b1226"/><circle cx="50" cy="38" r="18" fill="#334155"/><rect x="20" y="64" width="60" height="28" rx="14" fill="#334155"/></svg>`);
+  const form = el(`<form class='mt12'>
+    <div class='row'>
+      <label class='field'><span class='sm'>${t('fio')}</span><input class='input' name='fio' value='${u?u.fio:""}' required/></label>
+      <label class='field'><span class='sm'>${t('grade')}</span><input class='input' name='grade' value='${u?u.grade:""}' required/></label>
+    </div>
+    <div class='row mt8'>
+      <label class='field' style='min-width:260px'><span class='sm'>${t('email')}</span><input class='input' type='email' name='email' value='${u?u.email:""}' required/></label>
+      <label class='field'><span class='sm'>${t('updPhoto')}</span><input class='input' type='file' accept='image/*' name='photo'/></label>
+    </div>
+    <div class='row mt12'>
+      <button class='btn primary'>${t('save')}</button>
+      <button class='btn warn' type='button' id='logout'>${t('logout')}</button>
+    </div>
+  </form>`);
+  const wrap = el('<div class="row" style="align-items:center;gap:16px"></div>'); wrap.appendChild(img); wrap.appendChild(form);
+  prof.appendChild(wrap);
+
+  form.photo.onchange = async (e)=>{
+    const f = e.target.files[0]; if(!f){ toast(t('pickImg')); return; }
+    const b = await f.arrayBuffer(); const base64 = btoa(String.fromCharCode(...new Uint8Array(b)));
+    const data = `data:${f.type};base64,${base64}`; img.src=data;
+  };
+  form.onsubmit = (ev)=>{
+    ev.preventDefault();
+    const fd = new FormData(form);
+    const user = {
+      fio: fd.get('fio'), grade: fd.get('grade'), email: fd.get('email'), photo: img.src
+    };
+    state.user = user; sput(LS.user,user); toast(t('save'));
+  };
+  form.querySelector('#logout').onclick = ()=>{ state.user=null; sput(LS.user,null); toast(t('cleared')); mount(); };
+
+  grid.appendChild(prof);
+
+  const res = el('<div class="card"></div>');
+  res.appendChild(el(`<h3 class='title'>${t('results')}</h3>`));
+  res.appendChild(el(`<div class='pillbar mt8'>${state.results.length?state.results.map(resultRow).join(''):`<span class='muted'>${t('empty')}</span>`}</div>`));
+  grid.appendChild(res);
+
+  app.appendChild(grid);
+}
+
+/******** Init ********/
+document.getElementById('year').textContent = new Date().getFullYear();
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+
+showRatingBadge();
+mount();
+</script>
+</body>
+</html>
